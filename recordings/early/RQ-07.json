@@ -1,0 +1,34 @@
+{
+  "id": "RQ-07",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:17.111Z",
+  "fingerprint": "10b2350cb358230846d275dd6a3318f4b19c51f78eabd8fbfae03d26f0a496f9",
+  "design": {
+    "given": "an empty cart",
+    "when": "adding two hammers",
+    "then": "HTTP status is 400, zero hammers, zero lines"
+  },
+  "program": {
+    "steps": [
+      "add_hammer_2"
+    ],
+    "assertions": [
+      "status=400",
+      "hammer=0",
+      "lines=0"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 711,
+      "input": 109,
+      "output": 42
+    },
+    "automator": {
+      "ms": 498,
+      "input": 475,
+      "output": 27
+    }
+  }
+}

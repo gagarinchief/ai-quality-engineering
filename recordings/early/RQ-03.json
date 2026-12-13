@@ -1,0 +1,34 @@
+{
+  "id": "RQ-03",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:11.825Z",
+  "fingerprint": "76aaa203ad7081aa52a1ad124cf4cf3a5dc0cbfe4929dced8429f5ef2d222127",
+  "design": {
+    "given": "an empty cart",
+    "when": "two pliers are added, then the pliers quantity is set to four",
+    "then": "HTTP 200 is returned, and the cart contains four pliers"
+  },
+  "program": {
+    "steps": [
+      "add_pliers_2",
+      "set_pliers_4"
+    ],
+    "assertions": [
+      "status=200",
+      "pliers=4"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 831,
+      "input": 106,
+      "output": 54
+    },
+    "automator": {
+      "ms": 515,
+      "input": 484,
+      "output": 29
+    }
+  }
+}

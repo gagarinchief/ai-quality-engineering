@@ -1,0 +1,37 @@
+{
+  "id": "RQ-04",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:13.491Z",
+  "fingerprint": "4c135a285f25eabd6a65305c561803424a1eb471b90b808523cac47edd08e7dd",
+  "design": {
+    "given": "an empty cart",
+    "when": "two pliers are added, then one cutter is added, and then the pliers are removed",
+    "then": "HTTP status is 204, zero pliers, one cutter, and one line"
+  },
+  "program": {
+    "steps": [
+      "add_pliers_2",
+      "add_cutter_1",
+      "remove_pliers"
+    ],
+    "assertions": [
+      "status=204",
+      "pliers=0",
+      "cutter=1",
+      "lines=1"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 934,
+      "input": 115,
+      "output": 61
+    },
+    "automator": {
+      "ms": 732,
+      "input": 500,
+      "output": 42
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "ai-quality-engineering",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Independent evaluation of AI-designed Playwright cart tests",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && biome check .",
+    "format": "biome check --write .",
+    "test": "tsx --test tests/*.test.ts",
+    "record": "tsx src/record.ts",
+    "image": "docker build -t aqe-runner:local .",
+    "evaluate": "tsx src/evaluate.ts",
+    "live": "npm run record && npm run evaluate -- --live",
+    "verify:companion": "tsx src/companion.ts",
+    "test:toolshop": "tsx src/evaluate.ts --toolshop"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  }
+}

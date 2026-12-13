@@ -1,0 +1,92 @@
+[
+  {
+    "id": "RQ-01",
+    "variant": "M01",
+    "defect": "First add drops a unit",
+    "steps": ["add_pliers_2"],
+    "assertions": ["status=200", "pliers=2", "lines=1"],
+    "field": "pliers",
+    "actual": 1
+  },
+  {
+    "id": "RQ-02",
+    "variant": "M02",
+    "defect": "Repeat add overwrites quantity",
+    "steps": ["add_pliers_2", "add_pliers_1"],
+    "assertions": ["status=200", "pliers=3", "lines=1"],
+    "field": "pliers",
+    "actual": 1
+  },
+  {
+    "id": "RQ-03",
+    "variant": "M03",
+    "defect": "Edit increments instead of replacing",
+    "steps": ["add_pliers_2", "set_pliers_4"],
+    "assertions": ["status=200", "pliers=4"],
+    "field": "pliers",
+    "actual": 6
+  },
+  {
+    "id": "RQ-04",
+    "variant": "M04",
+    "defect": "Removal clears the whole cart",
+    "steps": ["add_pliers_2", "add_cutter_1", "remove_pliers"],
+    "assertions": ["status=204", "pliers=0", "cutter=1", "lines=1"],
+    "field": "cutter",
+    "actual": 0
+  },
+  {
+    "id": "RQ-05",
+    "variant": "M05",
+    "defect": "Zero quantity reports success",
+    "steps": ["add_pliers_2", "add_pliers_0"],
+    "assertions": ["status=422", "pliers=2"],
+    "field": "status",
+    "actual": 200
+  },
+  {
+    "id": "RQ-06",
+    "variant": "M06",
+    "defect": "Fractional quantity reports success",
+    "steps": ["add_pliers_2", "add_pliers_1.5"],
+    "assertions": ["status=422", "pliers=2"],
+    "field": "status",
+    "actual": 200
+  },
+  {
+    "id": "RQ-07",
+    "variant": "M07",
+    "defect": "Initial hammer limit disabled",
+    "steps": ["add_hammer_2"],
+    "assertions": ["status=400", "hammer=0", "lines=0"],
+    "field": "hammer",
+    "actual": 2
+  },
+  {
+    "id": "RQ-08",
+    "variant": "M08",
+    "defect": "Repeated hammer bypasses the limit",
+    "steps": ["add_hammer_1", "add_hammer_1"],
+    "assertions": ["status=400", "hammer=1"],
+    "field": "hammer",
+    "actual": 2
+  },
+  {
+    "id": "RQ-09",
+    "variant": "M09",
+    "defect": "Rejected edit still changes the cart",
+    "steps": ["add_hammer_1", "set_hammer_2"],
+    "assertions": ["status=400", "hammer=1"],
+    "field": "hammer",
+    "actual": 2
+  },
+  {
+    "id": "RQ-10",
+    "variant": "M10",
+    "defect": "New shopper inherits previous lines",
+    "steps": ["add_pliers_2", "second_cart", "add_cutter_1"],
+    "assertions": ["status=200", "pliers=0", "cutter=1", "lines=1"],
+    "field": "pliers",
+    "actual": 2
+  }
+]

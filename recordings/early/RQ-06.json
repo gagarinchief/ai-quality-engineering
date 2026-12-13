@@ -1,0 +1,34 @@
+{
+  "id": "RQ-06",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:15.902Z",
+  "fingerprint": "ed0e3218696c7dc7e77c0519d3db69e4cc13332c0f92d689b2ed210fefee99a0",
+  "design": {
+    "given": "an empty cart",
+    "when": "two pliers are added",
+    "then": "HTTP 200 is returned"
+  },
+  "program": {
+    "steps": [
+      "add_pliers_2",
+      "add_pliers_1.5"
+    ],
+    "assertions": [
+      "status=422",
+      "pliers=2"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 687,
+      "input": 109,
+      "output": 37
+    },
+    "automator": {
+      "ms": 527,
+      "input": 469,
+      "output": 31
+    }
+  }
+}

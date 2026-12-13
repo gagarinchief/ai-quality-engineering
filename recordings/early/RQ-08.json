@@ -1,0 +1,33 @@
+{
+  "id": "RQ-08",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:18.170Z",
+  "fingerprint": "80ea4b8aaeddae99d5f3b4935d9d259e065215d3db886d08b7c85ac6c339e5d5",
+  "design": {
+    "given": "an empty cart",
+    "when": "a user adds one hammer",
+    "then": "the cart contains one hammer"
+  },
+  "program": {
+    "steps": [
+      "add_hammer_1"
+    ],
+    "assertions": [
+      "status=200",
+      "hammer=1"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 656,
+      "input": 105,
+      "output": 35
+    },
+    "automator": {
+      "ms": 402,
+      "input": 463,
+      "output": 23
+    }
+  }
+}

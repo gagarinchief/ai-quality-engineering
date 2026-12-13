@@ -1,0 +1,34 @@
+{
+  "id": "RQ-08",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:50.644Z",
+  "fingerprint": "bf3c7baa1244d4a81aacf4a702c61f08f7c420ee8d107e800442fa74f5fa3218",
+  "design": {
+    "given": "An empty cart",
+    "when": "Add one hammer. Attempt to add one more hammer.",
+    "then": "Expect HTTP 400 and one hammer remaining."
+  },
+  "program": {
+    "steps": [
+      "add_hammer_1",
+      "add_hammer_1"
+    ],
+    "assertions": [
+      "status=400",
+      "hammer=1"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 544,
+      "input": 204,
+      "output": 35
+    },
+    "automator": {
+      "ms": 522,
+      "input": 507,
+      "output": 29
+    }
+  }
+}

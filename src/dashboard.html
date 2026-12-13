@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cart benchmark · AI Quality Engineering</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #172838;
+        --quiet: #526378;
+        --teal: #086756;
+        --line: #dce4ec;
+        --ice: #f3f6fa;
+        --rose: #ad3449;
+        --cool: #315cb8;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--ice);
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: #102334;
+        color: white;
+      }
+      main,
+      .nav {
+        width: min(1450px, 94%);
+        margin: auto;
+      }
+      .nav,
+      .brand,
+      .tabs,
+      .panelTitle,
+      .run,
+      .row,
+      .key,
+      .meta,
+      .line,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .nav,
+      .panelTitle,
+      .run,
+      .line {
+        justify-content: space-between;
+      }
+      .nav {
+        padding: 16px 0;
+      }
+      .brand {
+        font-weight: 620;
+        font-size: 16px;
+        letter-spacing: -0.3px;
+      }
+      svg {
+        width: 32px;
+      }
+      small,
+      .meta,
+      .legend,
+      .hint {
+        color: var(--quiet);
+        font-size: 12px;
+      }
+      .nav small {
+        color: #c1d1dc;
+      }
+      .run {
+        margin: 26px 0 18px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -1.25px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.4px;
+      }
+      h3,
+      .over {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.35px;
+        color: var(--quiet);
+        font-weight: 700;
+      }
+      .over {
+        margin-bottom: 5px;
+        color: var(--teal);
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: none;
+        background: none;
+        border-radius: 6px;
+        padding: 7px 12px;
+      }
+      select {
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        padding: 6px;
+        background: #fff;
+        font-size: 12px;
+      }
+      td button {
+        font-size: 12px;
+        font-weight: 590;
+        text-align: left;
+        width: 100%;
+        padding: 5px 3px;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #3773ea;
+        outline-offset: 2px;
+      }
+      .tabs {
+        gap: 4px;
+        padding: 4px;
+        background: #e1e8f0;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: white;
+        box-shadow: 0 1px 3px #162b4026;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .tabs button span {
+        margin-left: 8px;
+        font-size: 10px;
+        letter-spacing: 0.5px;
+      }
+      .good {
+        color: var(--teal);
+      }
+      .bad {
+        color: var(--rose);
+      }
+      .card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 2px 3px #192a3604;
+        min-width: 0;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+      .metric {
+        padding: 14px 18px;
+      }
+      .metric strong {
+        display: block;
+        font-size: 28px;
+        letter-spacing: -1px;
+        margin: 2px 0;
+      }
+      .metric:first-child {
+        background: #143e3c;
+        color: white;
+        border-color: #143e3c;
+      }
+      .metric:first-child h3,
+      .metric:first-child small {
+        color: #c4e7e1;
+      }
+      .metric:first-child.fail {
+        background: #692b39;
+        border-color: #692b39;
+      }
+      .metric:first-child.fail h3,
+      .metric:first-child.fail small {
+        color: #ffe6e9;
+      }
+      .meta {
+        gap: 8px 18px;
+        flex-wrap: wrap;
+        padding: 13px 2px 17px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.48fr) minmax(355px, 1fr);
+        gap: 15px;
+        align-items: start;
+      }
+      .panelTitle {
+        padding: 16px 18px;
+        flex-wrap: wrap;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      th {
+        font-size: 10px;
+        letter-spacing: 0.2px;
+        background: #f7f9fc;
+        padding: 9px 3px;
+        color: var(--quiet);
+      }
+      td {
+        padding: 6px 2px;
+        border-top: 1px solid #ebeff3;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 13px;
+      }
+      tr.active {
+        background: #edf5ff;
+        box-shadow: inset 3px 0 #3463bd;
+      }
+      tr:hover {
+        background: #f3f8fc;
+      }
+      td button b {
+        font:
+          11px ui-monospace,
+          monospace;
+        color: var(--quiet);
+        margin-right: 8px;
+      }
+      .tile,
+      .chip {
+        display: inline-grid;
+        place-items: center;
+        border-radius: 5px;
+        font-weight: 700;
+      }
+      .tile {
+        width: 24px;
+        height: 24px;
+        font-size: 13px;
+        line-height: 1;
+        background: #edf1f6;
+        color: #67788a;
+      }
+      .hit {
+        background: #d0f0e5;
+        color: #06624c;
+      }
+      .target {
+        background: #0b7963;
+        color: white;
+      }
+      .miss {
+        background: #ffdfdf;
+        color: #a02841;
+      }
+      .error {
+        background: #fee4bf;
+        color: #7b3d00;
+      }
+      .chip {
+        padding: 4px 9px;
+        font-size: 11px;
+        letter-spacing: 0.3px;
+      }
+      .legend {
+        padding: 14px 16px;
+        gap: 10px 15px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--line);
+      }
+      .legend i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: #edf1f6;
+      }
+      .legend i.target {
+        background: #0b7963;
+      }
+      .legend i.hit {
+        background: #a2e3cd;
+      }
+      .legend i.miss {
+        background: #ffb8be;
+      }
+      #detail {
+        padding: 19px;
+        overflow-wrap: anywhere;
+      }
+      #detail h2 {
+        margin: 6px 0 8px;
+        font-size: 21px;
+        line-height: 1.24;
+      }
+      .details p {
+        margin: 8px 0;
+      }
+      #detail p {
+        font-size: 13px;
+      }
+      #detail h3 {
+        margin: 16px 0 6px;
+      }
+      #detail .chip {
+        flex-shrink: 0;
+      }
+      .ev {
+        background: #f0f5fc;
+        border-radius: 9px;
+        padding: 12px;
+        margin: 13px 0;
+      }
+      .ev .line {
+        margin-top: 5px;
+      }
+      .why {
+        background: #fff0f2;
+        color: #933144;
+        padding: 10px 12px;
+        margin: 10px 0;
+        border-radius: 8px;
+      }
+      pre {
+        margin: 7px 0 10px;
+        padding: 13px;
+        background: #132c3e;
+        color: #cdf8e8;
+        overflow: auto;
+        border-radius: 9px;
+        font:
+          12px/1.55 ui-monospace,
+          Consolas,
+          monospace;
+      }
+      .details {
+        margin: 15px 0;
+        padding: 16px 18px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      footer {
+        padding: 2px 2px 27px;
+        color: var(--quiet);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 1190px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        .metric {
+          padding: 12px;
+        }
+        .metric strong {
+          font-size: 23px;
+        }
+      }
+      @media (max-width: 760px) {
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .metric:first-child {
+          grid-column: 1/-1;
+        }
+        .nav small {
+          display: none;
+        }
+        .tabs button {
+          padding: 7px;
+        }
+        .run {
+          margin-top: 17px;
+        }
+        td:first-child,
+        th:first-child {
+          position: sticky;
+          left: 0;
+          background: white;
+          max-width: 164px;
+          white-space: normal;
+        }
+        tr.active td:first-child {
+          background: #edf5ff;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .meta {
+          gap: 5px 12px;
+        }
+        #detail {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="14" height="14" rx="4" fill="#61dbc6" />
+            <rect x="18" width="14" height="14" rx="4" fill="#89b8f3" />
+            <rect y="18" width="14" height="14" rx="4" fill="#89b8f3" />
+            <path d="m18 24 5 5 8-10" fill="none" stroke="#61dbc6" stroke-width="3" /></svg
+          >AI Quality Engineering
+        </div>
+        <small id="date"></small>
+      </div>
+    </header>
+    <main>
+      <div class="run">
+        <div>
+          <div class="over" id="mode"></div>
+          <h1>Cart test evaluation</h1>
+        </div>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <div class="meta" id="meta"></div>
+      <div class="layout">
+        <section class="card">
+          <div class="panelTitle">
+            <div>
+              <h2 id="matrixTitle">Mutation matrix</h2>
+              <p class="hint">Select a requirement to inspect the evidence.</p>
+            </div>
+            <select id="filter" aria-label="Filter by decision">
+              <option value="all">All requirements</option>
+              <option value="fail">Rejected</option>
+              <option value="pass">Accepted</option>
+            </select>
+          </div>
+          <div class="scroll">
+            <table aria-label="Results by requirement" id="table"></table>
+          </div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="card" id="detail" aria-live="polite"></section>
+      </div>
+      <details class="card details">
+        <summary>How the gate scores this run</summary>
+        <p>
+          Each benchmark test runs twice on the baseline and once per mutant. The designated
+          defect counts only when both baseline runs agree and the named field changes to the
+          known faulty value. An error fails the gate.
+        </p>
+        <p>
+          The plan check compares the HTTP status in Then with the rubric. Coverage requires
+          the expected action sequence and final assertions. Every requirement must pass. Human
+          review still covers intent and readability.
+        </p>
+        <p>
+          Toolshop mode runs once per requirement on the companion API. No mutations are
+          injected. Token counts and generation times come from the original Ollama responses.
+        </p>
+      </details>
+      <footer id="hash"></footer>
+    </main>
+    <script type="application/json" id="data">
+      "__REPORT__"
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const { batches, createdAt } = JSON.parse($('data').textContent)
+      let run,
+        index = 0
+      const add = (parent, tag, text = '', cls = '') => {
+        const n = document.createElement(tag)
+        n.textContent = text
+        n.className = cls
+        parent.append(n)
+        return n
+      }
+      const sec = (ms) => `${(ms / 1000).toFixed(1)} s`
+      $('date').textContent =
+        `Evaluation · ${createdAt.slice(0, 16).replace('T', ' ')} UTC`
+      function load(batch) {
+        run = batch
+        const m = run.metrics
+        const real = run.mode === 'toolshop'
+        $('filter').value = 'all'
+        index = run.batch === 'early' ? 7 : 8
+        $('mode').textContent = real
+          ? 'Toolshop / API verification'
+          : run.batch === 'live'
+            ? 'Ollama / Live generation'
+            : 'Benchmark / Recorded agent outputs'
+        $('matrixTitle').textContent = real ? 'Companion checks' : 'Mutation matrix'
+        for (const el of ['tabs', 'metrics', 'meta', 'legend']) $(el).replaceChildren()
+        for (const b of batches) {
+          const btn = add(
+            $('tabs'),
+            'button',
+            b.batch === 'early'
+              ? 'Earlier prompts'
+              : b.batch === 'live'
+                ? 'Live run'
+                : 'Reference',
+          )
+          btn.setAttribute('aria-pressed', String(b === run))
+          add(btn, 'span', b.decision, b.decision === 'PASS' ? 'good' : 'bad')
+          btn.onclick = () => load(b)
+        }
+        const metrics = [
+          ['Quality gate', run.decision, `${m.accepted} of 10 accepted`],
+          [
+            real ? 'API checks' : 'Targeted kills',
+            real ? `${m.stable} / 10` : `${m.detected} / 10`,
+            real ? 'On Toolshop' : 'Known defects',
+          ],
+          ['Coverage', `${m.covered} / 10`, 'Actions & checks'],
+          ['Design', `${m.design} / 10`, 'HTTP status match'],
+          [
+            real ? 'Executions' : 'Stable tests',
+            real ? m.executions : `${m.stable} / 10`,
+            real ? 'Single baseline' : 'Two baseline runs',
+          ],
+        ]
+        for (const [name, value, note] of metrics) {
+          const el = add(
+            $('metrics'),
+            'div',
+            '',
+            `card metric ${run.decision === 'PASS' ? '' : 'fail'}`,
+          )
+          add(el, 'h3', name)
+          add(el, 'strong', value)
+          add(el, 'small', note)
+        }
+        for (const s of [
+          run.cases[0].candidate.model,
+          `${m.executions} executions`,
+          `${m.errors} execution errors`,
+          `${sec(run.elapsedMs)} sandbox`,
+          `${sec(m.generationMs)} generation`,
+          `${(m.inputTokens + m.outputTokens).toLocaleString('en-US')} tokens`,
+        ])
+          add($('meta'), 'span', s)
+        if (!real)
+          for (const [style, label] of [
+            ['target', 'Target detected'],
+            ['hit', 'Other mismatch'],
+            ['miss', 'Target missed'],
+            ['', 'No mismatch'],
+          ]) {
+            const el = add($('legend'), 'span')
+            add(el, 'i', '', style)
+            el.append(label)
+          }
+        $('hash').textContent = `Generated spec · SHA-256 ${run.sha256}`
+        table()
+      }
+      function table() {
+        const filter = $('filter').value
+        const list = run.cases.filter(
+          (c) => filter === 'all' || c.accepted === (filter === 'pass'),
+        )
+        const target = run.cases[index]
+        if (!list.includes(target)) index = run.cases.indexOf(list[0])
+        const root = $('table')
+        root.replaceChildren()
+        const tr = add(add(root, 'thead'), 'tr')
+        for (const name of [
+          'Requirement',
+          ...run.cases[0].matrix.map((r) => r.variant),
+          'Gate',
+        ])
+          add(tr, 'th', name)
+        const body = add(root, 'tbody')
+        for (const c of list) {
+          const position = run.cases.indexOf(c)
+          const row = add(body, 'tr', '', index === position ? 'active' : '')
+          const button = add(add(row, 'td'), 'button')
+          button.setAttribute('aria-pressed', String(index === position))
+          add(button, 'b', c.requirement.id)
+          button.append(c.requirement.title)
+          button.onclick = () => {
+            index = position
+            table()
+            document
+              .querySelector('tbody button[aria-pressed=true]')
+              .focus({ preventScroll: true })
+            if (window.innerWidth < 1191) $('detail').scrollIntoView({ block: 'start' })
+          }
+          for (const entry of c.matrix) {
+            const main = entry.variant === c.rule.variant
+            const state =
+              entry.status === 'error'
+                ? ['!', 'error']
+                : main
+                  ? c.detected
+                    ? ['✓', 'target']
+                    : ['×', 'miss']
+                  : entry.status === 'assertion'
+                    ? ['•', 'hit']
+                    : ['·', '']
+            const cell = add(add(row, 'td'), 'span', state[0], `tile ${state[1]}`)
+            cell.title =
+              entry.variant +
+              ' · ' +
+              run.cases.find((x) => x.rule.variant === entry.variant).rule.defect +
+              ' · ' +
+              entry.status
+            cell.setAttribute('aria-label', cell.title)
+          }
+          add(
+            add(row, 'td'),
+            'span',
+            c.accepted ? 'Pass' : 'Reject',
+            c.accepted ? 'chip hit' : 'chip miss',
+          )
+        }
+        $('detail').replaceChildren()
+        if (!list.length) {
+          add($('detail'), 'p', 'No requirements match this filter.')
+          return
+        }
+        details(run.cases[index])
+      }
+      function details(c) {
+        const panel = $('detail')
+        const top = add(panel, 'div', '', 'line')
+        add(top, 'b', c.requirement.id, 'over')
+        add(
+          top,
+          'span',
+          c.accepted ? 'ACCEPTED' : 'REJECTED',
+          c.accepted ? 'chip hit' : 'chip miss',
+        )
+        add(panel, 'h2', c.requirement.title)
+        add(panel, 'p', c.requirement.rule)
+        if (c.reasons.length) add(panel, 'p', c.reasons.join(' '), 'why')
+        const target = c.matrix.find((r) => r.variant === c.rule.variant)
+        const evidence = add(panel, 'div', '', 'ev')
+        add(
+          evidence,
+          'b',
+          target ? `${c.rule.variant} · ${c.rule.defect}` : 'Toolshop baseline',
+        )
+        for (const observation of (target || c.baseline[0]).observations) {
+          const row = add(evidence, 'div', '', 'line')
+          add(row, 'span', observation.field)
+          const left = c.baseline.map(
+            (b) => b.observations.find((o) => o.field === observation.field)?.actual ?? '?',
+          )
+          add(
+            row,
+            'strong',
+            target
+              ? `Base ${left.join(' / ')} → mutant ${observation.actual}`
+              : `Expected ${observation.expected} · actual ${observation.actual}`,
+            observation.actual !== observation.expected ? 'good' : '',
+          )
+        }
+        for (const r of [...c.baseline, ...c.matrix])
+          if (r.error) add(panel, 'p', `${r.variant} · ${r.error}`, 'why')
+        const { usage, design } = c.candidate
+        add(panel, 'h3', `Test design · ${usage.designer.ms} ms`)
+        for (const [name, text] of Object.entries(design)) {
+          const line = add(panel, 'p')
+          add(line, 'b', `${name[0].toUpperCase() + name.slice(1)} `)
+          line.append(text)
+        }
+        add(panel, 'h3', `Automation · ${usage.automator.ms} ms`)
+        add(panel, 'pre', c.source)
+        add(
+          panel,
+          'small',
+          'Generated ' +
+            c.candidate.recordedAt.slice(0, 16).replace('T', ' ') +
+            ' UTC · ' +
+            (usage.designer.input + usage.automator.input) +
+            ' input / ' +
+            (usage.designer.output + usage.automator.output) +
+            ' output tokens',
+        )
+      }
+      $('filter').onchange = table
+      load(batches[0])
+    </script>
+  </body>
+</html>

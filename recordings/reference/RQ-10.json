@@ -1,0 +1,37 @@
+{
+  "id": "RQ-10",
+  "model": "qwen2.5-coder:14b",
+  "source": "ollama",
+  "recordedAt": "2026-12-13T21:25:53.225Z",
+  "fingerprint": "e6a86b2fb5df660f91d13b7f038fccce34dda011c02d506134adf2d52c1ece9c",
+  "design": {
+    "given": "An empty cart",
+    "when": "Add two pliers in the first cart. Switch to a fresh second cart and add one cutter.",
+    "then": "Expect HTTP 200, zero pliers, one cutter and one line."
+  },
+  "program": {
+    "steps": [
+      "add_pliers_2",
+      "second_cart",
+      "add_cutter_1"
+    ],
+    "assertions": [
+      "status=200",
+      "pliers=0",
+      "cutter=1",
+      "lines=1"
+    ]
+  },
+  "usage": {
+    "designer": {
+      "ms": 765,
+      "input": 223,
+      "output": 50
+    },
+    "automator": {
+      "ms": 703,
+      "input": 541,
+      "output": 41
+    }
+  }
+}

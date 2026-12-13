@@ -1,0 +1,52 @@
+[
+  {
+    "id": "RQ-01",
+    "title": "Quantity on first add",
+    "rule": "Add two pliers to an empty cart. Expect HTTP 200, two pliers and one line."
+  },
+  {
+    "id": "RQ-02",
+    "title": "Merge repeated SKU",
+    "rule": "Add two pliers, then add one more pair of pliers. Expect HTTP 200, three pliers and one line."
+  },
+  {
+    "id": "RQ-03",
+    "title": "Replace a quantity",
+    "rule": "Add two pliers. Set the pliers quantity to four. Expect HTTP 200 and four pliers."
+  },
+  {
+    "id": "RQ-04",
+    "title": "Remove only one line",
+    "rule": "Add two pliers, add one cutter, then remove the pliers. Expect HTTP 204, zero pliers, one cutter and one line."
+  },
+  {
+    "id": "RQ-05",
+    "title": "Reject zero units",
+    "rule": "Add two pliers. Attempt to add zero pliers. Expect HTTP 422 and two pliers remaining."
+  },
+  {
+    "id": "RQ-06",
+    "title": "Reject fractional units",
+    "rule": "Add two pliers. Attempt to add 1.5 pliers. Expect HTTP 422 and two pliers remaining."
+  },
+  {
+    "id": "RQ-07",
+    "title": "Enforce the hammer limit",
+    "rule": "Attempt to add two hammers to an empty cart. Expect HTTP 400, zero hammers and zero lines."
+  },
+  {
+    "id": "RQ-08",
+    "title": "Block a duplicate hammer",
+    "rule": "Add one hammer. Attempt to add one more hammer. Expect HTTP 400 and one hammer remaining."
+  },
+  {
+    "id": "RQ-09",
+    "title": "Enforce the limit on edit",
+    "rule": "Add one hammer. Attempt to set the hammer quantity to two. Expect HTTP 400 and one hammer remaining."
+  },
+  {
+    "id": "RQ-10",
+    "title": "Keep shopper carts separate",
+    "rule": "Add two pliers in the first cart. Switch to a fresh second cart and add one cutter. In the second cart expect HTTP 200, zero pliers, one cutter and one line."
+  }
+]
