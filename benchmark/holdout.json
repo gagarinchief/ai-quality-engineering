@@ -1,0 +1,52 @@
+[
+  {
+    "id": "HO-01",
+    "title": "Re-add after removal",
+    "rule": "Add two pliers. Remove the pliers and put one pair of pliers back. Expect HTTP 200, one pair of pliers and one line."
+  },
+  {
+    "id": "HO-02",
+    "title": "Merge separated additions",
+    "rule": "Add a cutter, add one hammer, then add a second cutter. Expect HTTP 200, two cutters, one hammer and two lines."
+  },
+  {
+    "id": "HO-03",
+    "title": "Keep a single unit on rejection",
+    "rule": "Add one pair of pliers, then try adding zero pliers. Expect HTTP 422 with one pair of pliers and one line remaining."
+  },
+  {
+    "id": "HO-04",
+    "title": "Preserve an unrelated item",
+    "rule": "Add one cutter. Try adding 1.5 pliers. Expect HTTP 422, one cutter, zero pliers and one line."
+  },
+  {
+    "id": "HO-05",
+    "title": "Edit only one product",
+    "rule": "Add one pair of pliers and one cutter. Change the pliers quantity to four. Expect HTTP 200, four pliers, one cutter and two lines."
+  },
+  {
+    "id": "HO-06",
+    "title": "Reject a bulk add in a filled cart",
+    "rule": "Put two pliers in the cart. Try adding two hammers in one request. Expect HTTP 400, two pliers, zero hammers and one line."
+  },
+  {
+    "id": "HO-07",
+    "title": "Remove after a rejected edit",
+    "rule": "Add one hammer and one pair of pliers. Attempt to change the hammer quantity to two. Then remove the pliers. Expect HTTP 204, one hammer, zero pliers and one line."
+  },
+  {
+    "id": "HO-08",
+    "title": "Scope purchase limits to one cart",
+    "rule": "Add a hammer to the first cart. Switch to a fresh second cart and add one hammer. In the second cart expect HTTP 200, one hammer and one line."
+  },
+  {
+    "id": "HO-09",
+    "title": "Repeat the same edit",
+    "rule": "Add two pliers. Set their quantity to four. Repeat that same edit to four. Expect HTTP 200, four pliers and one line."
+  },
+  {
+    "id": "HO-10",
+    "title": "Recover after a duplicate",
+    "rule": "Add one hammer. Try adding another hammer. After the rejection add one cutter. Expect HTTP 200, one hammer, one cutter and two lines."
+  }
+]

@@ -17,8 +17,12 @@ const catalog = Object.entries(names).map(([id, name]) => ({
   is_eco_friendly: false,
 }))
 
-// One in-memory HTTP store per test. Each Mxx switch changes one business rule.
+// One store per test. M variants belong to development, H variants to holdout.
 export async function startStore(variant: string) {
+  let removed = 0
+  let failedEdit = false
+  let duplicate = false
+  let lastAdded: Sku | undefined
   const carts = new Map<string, Basket>()
   const shared: Basket = new Map()
   async function dispatch(req: IncomingMessage, res: ServerResponse) {
@@ -51,7 +55,9 @@ export async function startStore(variant: string) {
     if (req.method === 'DELETE') {
       if (!part) carts.delete(id)
       else if (part === 'product' && sku) {
+        removed = basket.get(sku as Sku) ?? 0
         if (variant === 'M04') basket.clear()
+        else if (variant === 'H07' && failedEdit) basket.delete('hammer')
         else basket.delete(sku as Sku)
       } else return send(404)
       return send(204)
@@ -65,12 +71,30 @@ export async function startStore(variant: string) {
       quantity: number
     }
     if (!Object.hasOwn(names, key)) return send(422)
+    if (variant === 'H03' && q === 0 && basket.get(key) === 1) basket.delete(key)
+    if (variant === 'H04' && !Number.isInteger(q)) basket.delete('cutter')
     if (!Number.isInteger(q)) return send(variant === 'M06' ? 200 : 422)
     if (q <= 0) return send(variant === 'M05' && q === 0 ? 200 : 422)
     const current = basket.get(key) ?? 0
     if (edit && !current) return send(404)
     let next = edit ? q : current + q
+    if (variant === 'H01' && !edit && !current && key === 'pliers') next += removed
+    if (variant === 'H02' && key === 'cutter' && current && lastAdded !== key) next = q
+    if (variant === 'H05' && edit && key === 'pliers' && basket.has('cutter'))
+      basket.set('cutter', q)
+    if (
+      variant === 'H08' &&
+      key === 'hammer' &&
+      !current &&
+      [...carts.values()].some((cart) => cart !== basket && cart.has('hammer'))
+    )
+      return send(400)
+    if (variant === 'H09' && edit && current === q) next += current
+    if (variant === 'H10' && duplicate && key === 'cutter') return send(400)
     if (key === 'hammer' && next > 1) {
+      failedEdit = edit
+      duplicate = !edit && current > 0
+      if (variant === 'H06' && !edit && !current) basket.delete('pliers')
       if (edit && variant === 'M09') basket.set(key, next)
       const allow =
         !edit && ((variant === 'M07' && current === 0) || (variant === 'M08' && current > 0))
@@ -80,6 +104,7 @@ export async function startStore(variant: string) {
     if (variant === 'M02' && !edit && current) next = q
     if (variant === 'M03' && edit) next = current + q
     basket.set(key, next)
+    lastAdded = key
     return send(200, { result: 'updated' })
   }
   const server = createServer((req, res) => {

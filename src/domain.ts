@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 
 export const requirement = z.strictObject({
-  id: z.string().regex(/^RQ-\d\d$/),
+  id: z.string().regex(/^(RQ|HO)-\d\d$/),
   title: z.string().min(1),
   rule: z.string().min(1),
 })

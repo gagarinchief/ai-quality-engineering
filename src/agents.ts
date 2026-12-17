@@ -36,7 +36,13 @@ const responseSchema = z.object({
   prompt_eval_count: z.int().default(0),
   eval_count: z.int().default(0),
 })
-async function call<T>(model: string, system: string, context: unknown, schema: z.ZodType<T>) {
+export async function call<T>(
+  model: string,
+  system: string,
+  context: unknown,
+  schema: z.ZodType<T>,
+  budget = 320,
+) {
   const start = Date.now()
   const format = JSON.parse(
     JSON.stringify(z.toJSONSchema(schema, { target: 'draft-7' }), (key, value) =>
@@ -50,7 +56,7 @@ async function call<T>(model: string, system: string, context: unknown, schema: 
       model,
       stream: false,
       format,
-      options: { temperature: 0, seed: 42, num_predict: 320 },
+      options: { temperature: 0, seed: 42, num_predict: budget },
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: JSON.stringify(context) },

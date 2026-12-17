@@ -17,7 +17,8 @@ export const execution = z.strictObject({
 })
 export type Execution = z.infer<typeof execution>
 
-export function containerFlags(name: string, toolshop: boolean) {
+export function containerFlags(name: string, toolshop: boolean, holdout = false) {
+  if (toolshop && holdout) throw new Error('Holdout requires the benchmark network policy')
   return [
     'run',
     '--rm',
@@ -37,14 +38,14 @@ export function containerFlags(name: string, toolshop: boolean) {
     '--memory=1024m',
     '--cpus=2',
     '--env',
-    toolshop ? 'AQE_TARGET=toolshop' : 'AQE_TARGET=benchmark',
+    toolshop ? 'AQE_TARGET=toolshop' : holdout ? 'AQE_TARGET=holdout' : 'AQE_TARGET=benchmark',
     'aqe-runner:local',
   ]
 }
 
-export function execute(source: string, toolshop = false) {
+export function execute(source: string, toolshop = false, holdout = false) {
   const name = `aqe-${randomUUID()}`
-  const result = spawnSync('docker', containerFlags(name, toolshop), {
+  const result = spawnSync('docker', containerFlags(name, toolshop, holdout), {
     input: source,
     timeout: 180000,
     encoding: 'utf8',

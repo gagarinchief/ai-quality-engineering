@@ -1,0 +1,92 @@
+[
+  {
+    "id": "HO-01",
+    "variant": "H01",
+    "steps": ["add_pliers_2", "remove_pliers", "add_pliers_1"],
+    "assertions": ["status=200", "pliers=1", "lines=1"],
+    "defect": "Re-adding restores the removed quantity",
+    "field": "pliers",
+    "actual": 3
+  },
+  {
+    "id": "HO-02",
+    "variant": "H02",
+    "steps": ["add_cutter_1", "add_hammer_1", "add_cutter_1"],
+    "assertions": ["status=200", "cutter=2", "hammer=1", "lines=2"],
+    "defect": "An intervening product prevents a cutter increment",
+    "field": "cutter",
+    "actual": 1
+  },
+  {
+    "id": "HO-03",
+    "variant": "H03",
+    "steps": ["add_pliers_1", "add_pliers_0"],
+    "assertions": ["status=422", "pliers=1", "lines=1"],
+    "defect": "Zero add silently deletes an existing unit",
+    "field": "pliers",
+    "actual": 0
+  },
+  {
+    "id": "HO-04",
+    "variant": "H04",
+    "steps": ["add_cutter_1", "add_pliers_1.5"],
+    "assertions": ["status=422", "cutter=1", "pliers=0", "lines=1"],
+    "defect": "Fractional validation clears an unrelated cutter",
+    "field": "cutter",
+    "actual": 0
+  },
+  {
+    "id": "HO-05",
+    "variant": "H05",
+    "steps": ["add_pliers_1", "add_cutter_1", "set_pliers_4"],
+    "assertions": ["status=200", "pliers=4", "cutter=1", "lines=2"],
+    "defect": "An edit changes the cutter count too",
+    "field": "cutter",
+    "actual": 4
+  },
+  {
+    "id": "HO-06",
+    "variant": "H06",
+    "steps": ["add_pliers_2", "add_hammer_2"],
+    "assertions": ["status=400", "pliers=2", "hammer=0", "lines=1"],
+    "defect": "Rejecting a bulk add erases the pliers",
+    "field": "pliers",
+    "actual": 0
+  },
+  {
+    "id": "HO-07",
+    "variant": "H07",
+    "steps": ["add_hammer_1", "add_pliers_1", "set_hammer_2", "remove_pliers"],
+    "assertions": ["status=204", "hammer=1", "pliers=0", "lines=1"],
+    "defect": "A failed hammer edit redirects the subsequent removal",
+    "field": "pliers",
+    "actual": 1
+  },
+  {
+    "id": "HO-08",
+    "variant": "H08",
+    "steps": ["add_hammer_1", "second_cart", "add_hammer_1"],
+    "assertions": ["status=200", "hammer=1", "lines=1"],
+    "defect": "The hammer quota is shared between carts",
+    "field": "hammer",
+    "actual": 0
+  },
+  {
+    "id": "HO-09",
+    "variant": "H09",
+    "steps": ["add_pliers_2", "set_pliers_4", "set_pliers_4"],
+    "assertions": ["status=200", "pliers=4", "lines=1"],
+    "defect": "Repeating an identical edit doubles the quantity",
+    "field": "pliers",
+    "actual": 8
+  },
+  {
+    "id": "HO-10",
+    "variant": "H10",
+    "steps": ["add_hammer_1", "add_hammer_1", "add_cutter_1"],
+    "assertions": ["status=200", "hammer=1", "cutter=1", "lines=2"],
+    "defect": "Rejected duplicate blocks the next valid add",
+    "field": "cutter",
+    "actual": 0
+  }
+]

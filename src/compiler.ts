@@ -31,6 +31,6 @@ export function compile(input: Pick<Recording, 'id' | 'program'>) {
     '})',
   ].join('\n')
 }
-export function generateSpec(inputs: Recording[]) {
+export function generateSpec(inputs: Pick<Recording, 'id' | 'program'>[]) {
   return `${["import { test } from './fixture'", ...inputs.map(compile)].join('\n\n')}\n`
 }

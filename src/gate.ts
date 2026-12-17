@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { compile } from './compiler'
 import { type Execution, observation } from './docker'
 import { program, type Recording, requirements } from './domain'
+import { designErrors, holdout, type Trial } from './protocol'
+
+type Candidate = Trial | Recording
 
 const oracle = program.extend({
   id: z.string(),
@@ -15,6 +18,20 @@ export const rules = oracle
   .array()
   .length(10)
   .parse(JSON.parse(readFileSync('benchmark/oracles.json', 'utf8')))
+export const unseenRules = oracle
+  .array()
+  .length(10)
+  .parse(JSON.parse(readFileSync('benchmark/holdout-oracles.json', 'utf8')))
+for (const [i, r] of unseenRules.entries()) {
+  const n = String(i + 1).padStart(2, '0')
+  if (
+    holdout[i]?.id !== `HO-${n}` ||
+    r.id !== holdout[i]?.id ||
+    r.variant !== `H${n}` ||
+    !r.assertions.some((a) => a.startsWith(`${r.field}=`) && a !== `${r.field}=${r.actual}`)
+  )
+    throw Error('Bad holdout mapping')
+}
 for (const [i, r] of rules.entries()) {
   if (
     requirements[i]?.id !== r.id ||
@@ -28,7 +45,7 @@ function same(a: unknown, b: unknown) {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-function indexRows(rows: Execution[], variants: string[], inputs: Recording[]) {
+function indexRows(rows: Execution[], variants: string[], inputs: Candidate[]) {
   const indexed = new Map<string, Execution>()
   for (const row of rows) {
     const key = `${row.id}/${row.variant}`
@@ -43,7 +60,7 @@ function indexRows(rows: Execution[], variants: string[], inputs: Recording[]) {
     }
     indexed.set(key, row)
   }
-  if (indexed.size !== rules.length * variants.length)
+  if (indexed.size !== inputs.length * variants.length)
     throw new Error('Incomplete execution matrix')
   return (id: string, variant: string) => {
     const row = indexed.get(`${id}/${variant}`)
@@ -52,27 +69,36 @@ function indexRows(rows: Execution[], variants: string[], inputs: Recording[]) {
   }
 }
 
-export function assess(inputs: Recording[], rows: Execution[], toolshop = false) {
+export function assess(inputs: Candidate[], rows: Execution[], toolshop = false) {
+  const study = inputs.some((c) => 'mode' in c)
+  if (study && (toolshop || inputs.some((c) => !('mode' in c)))) throw Error('Mixed study')
+  const rubric = study ? unseenRules : rules
+  const tasks = study ? holdout : requirements
   const baselines = toolshop ? ['toolshop'] : ['base-1', 'base-2']
-  const variants = toolshop ? [] : rules.map((r) => r.variant)
+  const variants = toolshop ? [] : rubric.map((r) => r.variant)
   if (
     !same(
       inputs.map((r) => r.id),
-      rules.map((r) => r.id),
+      rubric.map((r) => r.id),
     )
   )
     throw new Error('Missing or unordered candidate')
   const get = indexRows(rows, [...baselines, ...variants], inputs)
   const cases = inputs.map((candidate, index) => {
-    const rule = rules[index]
-    const requirement = requirements[index]
+    const rule = rubric[index]
+    const requirement = tasks[index]
     if (!rule || !requirement) throw new Error('Unknown requirement')
     const baseline = baselines.map((name) => get(rule.id, name))
     const matrix = variants.map((name) => get(rule.id, name))
     const target = matrix.find((m) => m.variant === rule.variant)
     const expectedStatus = rule.assertions.find((a) => a.startsWith('status='))?.split('=')[1]
-    const statusTokens = candidate.design.then.match(/\b[245]\d\d\b/g) ?? []
-    const designOK = same(statusTokens, [expectedStatus])
+    const issues =
+      'mode' in candidate
+        ? designErrors(candidate.design, rule)
+        : same(candidate.design.then.match(/\b[245]\d\d\b/g) ?? [], [expectedStatus])
+          ? []
+          : ['Design omitted or changed the final HTTP status.']
+    const designOK = issues.length === 0
     const covers =
       same(candidate.program.steps, rule.steps) &&
       rule.assertions.every((a) => candidate.program.assertions.includes(a))
@@ -96,8 +122,7 @@ export function assess(inputs: Recording[], rows: Execution[], toolshop = false)
             ),
         )
       : null
-    const reasons: string[] = []
-    if (!designOK) reasons.push('Design omitted or changed the final HTTP status.')
+    const reasons = [...issues]
     if (!covers)
       reasons.push('Action sequence or required assertions differ from the acceptance criteria.')
     if (!stable) reasons.push('Baseline did not pass consistently.')
@@ -126,7 +151,7 @@ export function assess(inputs: Recording[], rows: Execution[], toolshop = false)
   const count = (fn: (row: (typeof cases)[number]) => boolean) => cases.filter(fn).length
   const calls = inputs.flatMap((i) => Object.values(i.usage))
   return {
-    mode: toolshop ? 'toolshop' : 'benchmark',
+    mode: toolshop ? 'toolshop' : study ? 'holdout' : 'benchmark',
     decision: cases.every((row) => row.accepted) ? 'PASS' : 'REJECT',
     metrics: {
       requirements: cases.length,
