@@ -42,6 +42,7 @@ export async function call<T>(
   context: unknown,
   schema: z.ZodType<T>,
   budget = 320,
+  trace?: { ms: number; input: number; output: number; content: string }[],
 ) {
   const start = Date.now()
   const format = JSON.parse(
@@ -66,6 +67,12 @@ export async function call<T>(
   })
   if (!response.ok) throw new Error(`Ollama returned HTTP ${response.status} for ${model}`)
   const body = responseSchema.parse(await response.json())
+  trace?.push({
+    ms: Date.now() - start,
+    input: body.prompt_eval_count,
+    output: body.eval_count,
+    content: body.message.content,
+  })
   const result = schema.parse(JSON.parse(body.message.content))
   return {
     result,

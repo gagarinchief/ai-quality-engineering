@@ -1,0 +1,15 @@
+{
+  "id": "HO-02",
+  "mode": "single",
+  "model": "qwen2.5:14b",
+  "fingerprint": "fee1ca65ce3d07b2e054ec007cb3095ac4863c5a5c01be0b3611bb4f7c160a71",
+  "failure": "HO-02: duplicate assertion field",
+  "calls": [
+    {
+      "ms": 2463,
+      "input": 326,
+      "output": 164,
+      "content": "{\n  \"design\": {\n    \"given\": \"empty cart\",\n    \"when\": [\n      \"add one cutter\",\n      \"add one hammer\",\n      \"add one cutter\"\n    ],\n    \"then\": [\n      \"status=200\",\n      \"cutter=1\",\n      \"cutter=1\",\n      \"hammer=1\",\n      \"lines=2\"\n    ]\n  },\n  \"program\": {\n    \"steps\": [\n      \"add_cutter_1\",\n      \"add_hammer_1\",\n      \"add_cutter_1\"\n    ],\n    \"assertions\": [\n      \"status=200\",\n      \"cutter=1\",\n      \"cutter=1\",\n      \"hammer=1\",\n      \"lines=2\"\n    ]\n  }\n}"
+    }
+  ]
+}

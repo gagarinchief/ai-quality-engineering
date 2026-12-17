@@ -2,10 +2,14 @@ import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { compile } from './compiler'
 import { type Execution, observation } from './docker'
-import { program, type Recording, requirements } from './domain'
-import { designErrors, holdout, type Trial } from './protocol'
+import { type Program, program, type Recording, requirements } from './domain'
+import { designErrors, holdout, type Rejected, type Scenario, type Trial } from './protocol'
 
-type Candidate = Trial | Recording
+export type Control = { id: string; mode: 'control'; design: Scenario; program: Program }
+type Candidate = Trial | Recording | Control | Rejected
+export function isExecutable(candidate: Candidate): candidate is Exclude<Candidate, Rejected> {
+  return 'program' in candidate
+}
 
 const oracle = program.extend({
   id: z.string(),
@@ -23,7 +27,7 @@ export const unseenRules = oracle
   .length(10)
   .parse(JSON.parse(readFileSync('benchmark/holdout-oracles.json', 'utf8')))
 for (const [i, r] of unseenRules.entries()) {
-  const n = String(i + 1).padStart(2, '0')
+  const n = i === 1 ? '11' : String(i + 1).padStart(2, '0')
   if (
     holdout[i]?.id !== `HO-${n}` ||
     r.id !== holdout[i]?.id ||
@@ -45,7 +49,7 @@ function same(a: unknown, b: unknown) {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-function indexRows(rows: Execution[], variants: string[], inputs: Candidate[]) {
+function indexRows(rows: Execution[], variants: string[], inputs: Exclude<Candidate, Rejected>[]) {
   const indexed = new Map<string, Execution>()
   for (const row of rows) {
     const key = `${row.id}/${row.variant}`
@@ -83,11 +87,30 @@ export function assess(inputs: Candidate[], rows: Execution[], toolshop = false)
     )
   )
     throw new Error('Missing or unordered candidate')
-  const get = indexRows(rows, [...baselines, ...variants], inputs)
+  const executable = inputs.filter(isExecutable)
+  const get = indexRows(rows, [...baselines, ...variants], executable)
   const cases = inputs.map((candidate, index) => {
     const rule = rubric[index]
     const requirement = tasks[index]
     if (!rule || !requirement) throw new Error('Unknown requirement')
+    if ('failure' in candidate) {
+      return {
+        candidate,
+        requirement,
+        rule,
+        source: null,
+        baseline: [],
+        matrix: [],
+        designOK: false,
+        covers: false,
+        stable: false,
+        differs: false,
+        errors: 0,
+        detected: false,
+        reasons: ['Invalid structured response. No code ran.', candidate.failure],
+        accepted: false,
+      }
+    }
     const baseline = baselines.map((name) => get(rule.id, name))
     const matrix = variants.map((name) => get(rule.id, name))
     const target = matrix.find((m) => m.variant === rule.variant)
@@ -149,12 +172,18 @@ export function assess(inputs: Candidate[], rows: Execution[], toolshop = false)
     }
   })
   const count = (fn: (row: (typeof cases)[number]) => boolean) => cases.filter(fn).length
-  const calls = inputs.flatMap((i) => Object.values(i.usage))
+  const calls = inputs.flatMap((i): { input: number; output: number; ms: number }[] =>
+    'failure' in i ? i.calls : 'usage' in i ? Object.values(i.usage) : [],
+  )
+  const completeUsage = inputs.every((i) => !('failure' in i) || i.calls.length > 0)
   return {
     mode: toolshop ? 'toolshop' : study ? 'holdout' : 'benchmark',
     decision: cases.every((row) => row.accepted) ? 'PASS' : 'REJECT',
     metrics: {
       requirements: cases.length,
+      invalid: inputs.length - executable.length,
+      completeUsage,
+      calls: calls.length,
       accepted: count((r) => r.accepted),
       design: count((r) => r.designOK),
       covered: count((r) => r.covers),

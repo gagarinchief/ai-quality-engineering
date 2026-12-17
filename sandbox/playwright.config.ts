@@ -6,10 +6,10 @@ const targets =
     : [
         'base-1',
         'base-2',
-        ...Array.from(
-          { length: 10 },
-          (_, i) =>
-            (process.env.AQE_TARGET === 'holdout' ? 'H' : 'M') + String(i + 1).padStart(2, '0'),
+        ...Array.from({ length: 10 }, (_, i) =>
+          process.env.AQE_TARGET === 'holdout' && i === 1
+            ? 'H11'
+            : (process.env.AQE_TARGET === 'holdout' ? 'H' : 'M') + String(i + 1).padStart(2, '0'),
         ),
       ]
 export default defineConfig({

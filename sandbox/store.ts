@@ -22,7 +22,7 @@ export async function startStore(variant: string) {
   let removed = 0
   let failedEdit = false
   let duplicate = false
-  let lastAdded: Sku | undefined
+  let fractionalRejected = false
   const carts = new Map<string, Basket>()
   const shared: Basket = new Map()
   async function dispatch(req: IncomingMessage, res: ServerResponse) {
@@ -72,6 +72,7 @@ export async function startStore(variant: string) {
     }
     if (!Object.hasOwn(names, key)) return send(422)
     if (variant === 'H03' && q === 0 && basket.get(key) === 1) basket.delete(key)
+    if (!Number.isInteger(q)) fractionalRejected = true
     if (variant === 'H04' && !Number.isInteger(q)) basket.delete('cutter')
     if (!Number.isInteger(q)) return send(variant === 'M06' ? 200 : 422)
     if (q <= 0) return send(variant === 'M05' && q === 0 ? 200 : 422)
@@ -79,7 +80,7 @@ export async function startStore(variant: string) {
     if (edit && !current) return send(404)
     let next = edit ? q : current + q
     if (variant === 'H01' && !edit && !current && key === 'pliers') next += removed
-    if (variant === 'H02' && key === 'cutter' && current && lastAdded !== key) next = q
+    if (variant === 'H11' && edit && fractionalRejected) return send(422)
     if (variant === 'H05' && edit && key === 'pliers' && basket.has('cutter'))
       basket.set('cutter', q)
     if (
@@ -104,7 +105,6 @@ export async function startStore(variant: string) {
     if (variant === 'M02' && !edit && current) next = q
     if (variant === 'M03' && edit) next = current + q
     basket.set(key, next)
-    lastAdded = key
     return send(200, { result: 'updated' })
   }
   const server = createServer((req, res) => {

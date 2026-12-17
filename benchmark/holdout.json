@@ -5,9 +5,9 @@
     "rule": "Add two pliers. Remove the pliers and put one pair of pliers back. Expect HTTP 200, one pair of pliers and one line."
   },
   {
-    "id": "HO-02",
-    "title": "Merge separated additions",
-    "rule": "Add a cutter, add one hammer, then add a second cutter. Expect HTTP 200, two cutters, one hammer and two lines."
+    "id": "HO-11",
+    "title": "Recover after invalid quantity",
+    "rule": "Add two pliers. Try to add 1.5 pliers. Now set the pliers quantity to four. Expect HTTP 200, four pliers and one line."
   },
   {
     "id": "HO-03",

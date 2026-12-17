@@ -113,11 +113,31 @@ export function fingerprintFor(r: Requirement, cell: Cell) {
     )
     .digest('hex')
 }
-export async function collect(r: Requirement, cell: Cell): Promise<Trial> {
+export const rejected = z.strictObject({
+  id: requirement.shape.id,
+  mode: z.enum(modes),
+  model: z.enum(models),
+  fingerprint: z.string().length(64),
+  failure: z.string().min(1),
+  calls: z.array(turn.extend({ content: z.string() })).max(2),
+})
+export type Rejected = z.infer<typeof rejected>
+export async function collect(
+  r: Requirement,
+  cell: Cell,
+  trace: Rejected['calls'],
+): Promise<Trial> {
   const { model, mode } = cell
   const meta = { id: r.id, model, mode, fingerprint: fingerprintFor(r, cell) }
   if (mode === 'single') {
-    const answer = await call(model, [common, planPrompt, codePrompt].join('\n'), r, joint, 640)
+    const answer = await call(
+      model,
+      [common, planPrompt, codePrompt].join('\n'),
+      r,
+      joint,
+      640,
+      trace,
+    )
     return trial.parse({
       ...meta,
       ...answer.result,
@@ -125,12 +145,14 @@ export async function collect(r: Requirement, cell: Cell): Promise<Trial> {
       usage: { joint: answer.usage },
     })
   }
-  const plan = await call(model, [common, planPrompt].join('\n'), r, scenario)
+  const plan = await call(model, [common, planPrompt].join('\n'), r, scenario, 320, trace)
   const code = await call(
     model,
     [common, codePrompt].join('\n'),
     { requirement: r, design: plan.result },
     program,
+    320,
+    trace,
   )
   return trial.parse({
     ...meta,

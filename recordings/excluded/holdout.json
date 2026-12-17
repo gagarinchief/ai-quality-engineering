@@ -1,0 +1,5 @@
+{
+  "id": "HO-02",
+  "title": "Merge separated additions",
+  "rule": "Add a cutter, add one hammer, then add a second cutter. Expect HTTP 200, two cutters, one hammer and two lines."
+}

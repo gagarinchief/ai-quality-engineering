@@ -6,9 +6,9 @@ Frozen before collecting the first holdout responses. The commit containing this
 
 For a fixed cart instruction set, does a separate planning call improve accepted tests relative to one call that emits both a plan and a program? Compare each model to itself first. Both must produce both outputs.
 
-| Ollama model | Local digest at collection | Modes |
-| --- | --- | --- |
-| qwen2.5:14b | 7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6 | single, pair |
+| Ollama model      | Local digest at collection                                       | Modes        |
+| ----------------- | ---------------------------------------------------------------- | ------------ |
+| qwen2.5:14b       | 7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6 | single, pair |
 | qwen2.5-coder:14b | 3028237cc8c52fea4e77185d72cc997b2e90392791f7c82fe1c71995d56e642d | single, pair |
 
 One sample per cell and task, temperature 0, seed 42. A single call has up to 640 output tokens. A pair has up to 320 per call, with the original rule and plan passed into automation. General runs first, then Coder. Alternate which mode goes first by task. No selection among completions. A failed collection must be disclosed. A partial batch cannot be scored as complete.

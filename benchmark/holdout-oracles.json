@@ -9,13 +9,13 @@
     "actual": 3
   },
   {
-    "id": "HO-02",
-    "variant": "H02",
-    "steps": ["add_cutter_1", "add_hammer_1", "add_cutter_1"],
-    "assertions": ["status=200", "cutter=2", "hammer=1", "lines=2"],
-    "defect": "An intervening product prevents a cutter increment",
-    "field": "cutter",
-    "actual": 1
+    "id": "HO-11",
+    "variant": "H11",
+    "steps": ["add_pliers_2", "add_pliers_1.5", "set_pliers_4"],
+    "assertions": ["status=200", "pliers=4", "lines=1"],
+    "defect": "A rejected fractional add locks subsequent edits",
+    "field": "pliers",
+    "actual": 2
   },
   {
     "id": "HO-03",

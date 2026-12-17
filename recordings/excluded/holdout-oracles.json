@@ -1,0 +1,18 @@
+{
+  "id": "HO-02",
+  "variant": "H02",
+  "steps": [
+    "add_cutter_1",
+    "add_hammer_1",
+    "add_cutter_1"
+  ],
+  "assertions": [
+    "status=200",
+    "cutter=2",
+    "hammer=1",
+    "lines=2"
+  ],
+  "defect": "An intervening product prevents a cutter increment",
+  "field": "cutter",
+  "actual": 1
+}
