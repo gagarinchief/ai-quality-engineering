@@ -1,0 +1,21 @@
+{
+  "id": "HO-11",
+  "mode": "pair",
+  "model": "qwen2.5:14b",
+  "fingerprint": "91194c50a56cf7de48bed9ab4b3e5eeade5cbc06ab48b39e393d4f81b44eaffc",
+  "failure": "HO-11: duplicate assertion field",
+  "calls": [
+    {
+      "ms": 16112,
+      "input": 173,
+      "output": 82,
+      "content": "{\n  \"given\": \"empty cart\",\n  \"when\": [\n    \"add two pairs of pliers\",\n    \"add 1.5 pliers\",\n    \"set pliers to four\",\n    \"switch to a fresh cart\"\n  ],\n  \"then\": [\n    \"status=200\",\n    \"lines=1\",\n    \"pliers=4\"\n  ]\n}"
+    },
+    {
+      "ms": 1501,
+      "input": 368,
+      "output": 93,
+      "content": "{\n  \"steps\": [\n    \"add_pliers_1\",\n    \"add_pliers_1\",\n    \"add_pliers_1.5\",\n    \"set_pliers_4\",\n    \"second_cart\"\n  ],\n  \"assertions\": [\n    \"status=422\",\n    \"status=400\",\n    \"status=200\",\n    \"pliers=4\",\n    \"lines=1\"\n  ]\n}"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "HO-07",
+  "mode": "single",
+  "model": "qwen2.5-coder:14b",
+  "fingerprint": "ceb4025e1f579504949e9f24bd64c87a8f20a79d13722030c41445497651dcee",
+  "failure": "Unterminated string in JSON at position 1294 (line 1 column 1295)",
+  "calls": [
+    {
+      "ms": 8863,
+      "input": 339,
+      "output": 640,
+      "content": "{\"design\": {\"given\": \"empty cart\", \"when\": [\"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5 pliers\", \"add 1.5"
+    }
+  ]
+}

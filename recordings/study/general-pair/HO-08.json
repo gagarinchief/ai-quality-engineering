@@ -1,0 +1,21 @@
+{
+  "id": "HO-08",
+  "mode": "pair",
+  "model": "qwen2.5:14b",
+  "fingerprint": "83fa876d46ca187389c3d1388ff09dfaaf571e7b0560e48a3fd8dead5af236ed",
+  "failure": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 5,\n    \"inclusive\": true,\n    \"path\": [\n      \"steps\"\n    ],\n    \"message\": \"Too big: expected array to have <=5 items\"\n  },\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 5,\n    \"inclusive\": true,\n    \"path\": [\n      \"assertions\"\n    ],\n    \"message\": \"Too big: expected array to have <=5 items\"\n  }\n]",
+  "calls": [
+    {
+      "ms": 1122,
+      "input": 172,
+      "output": 65,
+      "content": "{\n  \"given\": \"empty cart\",\n  \"when\": [\n    \"add one hammer\",\n    \"switch to a fresh cart\",\n    \"add one hammer\"\n  ],\n  \"then\": [\n    \"status=200\",\n    \"lines=1\",\n    \"hammer=1\"\n  ]\n}"
+    },
+    {
+      "ms": 3149,
+      "input": 354,
+      "output": 223,
+      "content": "{\n  \"steps\": [\n    \"add_pliers_1\",\n    \"add_pliers_2\",\n    \"add_pliers_0\",\n    \"add_pliers_1.5\",\n    \"add_cutter_1\",\n    \"add_hammer_1\",\n    \"add_hammer_2\",\n    \"set_pliers_4\",\n    \"set_hammer_2\",\n    \"remove_pliers\",\n    \"second_cart\",\n    \"add_hammer_1\"\n  ],\n  \"assertions\": [\n    \"status=200\",\n    \"status=204\",\n    \"status=400\",\n    \"status=422\",\n    \"pliers=0\",\n    \"pliers=1\",\n    \"pliers=2\",\n    \"pliers=3\",\n    \"pliers=4\",\n    \"cutter=0\",\n    \"cutter=1\",\n    \"hammer=0\",\n    \"hammer=1\",\n    \"hammer=2\",\n    \"lines=0\",\n    \"lines=1\",\n    \"lines=2\"\n  ]\n}"
+    }
+  ]
+}

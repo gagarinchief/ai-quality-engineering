@@ -1,0 +1,21 @@
+{
+  "id": "HO-09",
+  "mode": "pair",
+  "model": "qwen2.5:14b",
+  "fingerprint": "8faab16d336a52d0a62a4be682384118260a9dfad2fdd645b74630e825e9619b",
+  "failure": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 5,\n    \"inclusive\": true,\n    \"path\": [\n      \"assertions\"\n    ],\n    \"message\": \"Too big: expected array to have <=5 items\"\n  }\n]",
+  "calls": [
+    {
+      "ms": 1263,
+      "input": 166,
+      "output": 71,
+      "content": "{\n  \"given\": \"empty cart\",\n  \"when\": [\n    \"add two pairs of pliers\",\n    \"set pliers to four\",\n    \"set pliers to four\"\n  ],\n  \"then\": [\n    \"status=200\",\n    \"lines=1\",\n    \"pliers=4\"\n  ]\n}"
+    },
+    {
+      "ms": 1623,
+      "input": 353,
+      "output": 102,
+      "content": "{\n  \"steps\": [\n    \"add_pliers_1\",\n    \"add_pliers_1\",\n    \"set_pliers_4\",\n    \"set_pliers_4\"\n  ],\n  \"assertions\": [\n    \"status=422\", \"cutter=0\", \"hammer=0\", \"pliers=2\", \"cutter=0\", \"hammer=0\", \"pliers=4\", \"lines=1\", \"status=200\"\n  ]\n}"
+    }
+  ]
+}

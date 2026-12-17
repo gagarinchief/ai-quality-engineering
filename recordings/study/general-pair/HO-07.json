@@ -1,0 +1,21 @@
+{
+  "id": "HO-07",
+  "mode": "pair",
+  "model": "qwen2.5:14b",
+  "fingerprint": "0a5735a4cdc1f83c8d7605140cdccb481911f7e1de856bf439cb59fe94640fd2",
+  "failure": "Unterminated string in JSON at position 754 (line 22 column 61)",
+  "calls": [
+    {
+      "ms": 1387,
+      "input": 177,
+      "output": 83,
+      "content": "{\n  \"given\": \"empty cart\",\n  \"when\": [\n    \"add one hammer\",\n    \"add one pair of pliers\",\n    \"set hammers to two\",\n    \"remove pliers\"\n  ],\n  \"then\": [\n    \"status=204\",\n    \"hammer=1\",\n    \"pliers=0\",\n    \"lines=1\"\n  ]\n}"
+    },
+    {
+      "ms": 4476,
+      "input": 370,
+      "output": 320,
+      "content": "{\n  \"steps\": [\n    \"add_pliers_1\",\n    \"add_hammer_1\",\n    \"set_hammer_2\",\n    \"remove_pliers\",\n    \"second_cart\",\n    \"add_pliers_2\",\n    \"add_pliers_0\",\n    \"add_pliers_1.5\",\n    \"set_pliers_4\",\n    \"set_hammer_2\"\n  ],\n  \"assertions\": [\n    \"status=422\", \"cutter=0\", \"hammer=0\", \"pliers=0\", \"lines=0\",\n    \"status=200\", \"cutter=0\", \"hammer=0\", \"pliers=1\", \"lines=1\",\n    \"status=200\", \"cutter=0\", \"hammer=1\", \"pliers=1\", \"lines=2\",\n    \"status=204\", \"cutter=0\", \"hammer=1\", \"pliers=0\", \"lines=1\",\n    \"status=200\", \"cutter=0\", \"hammer=0\", \"pliers=0\", \"lines=0\",\n    \"status=200\", \"cutter=0\", \"hammer=0\", \"pliers=0\", \"lines=0\",\n    \"status=400\", \"cutter=0\", \"hammer=0\", \"pliers=0\", \"lines=0\",\n    \"status=200\", \"cutter=0\", \"hammer=0\", \"pliers=4\", \"lines"
+    }
+  ]
+}

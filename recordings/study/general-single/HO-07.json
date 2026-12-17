@@ -1,0 +1,43 @@
+{
+  "id": "HO-07",
+  "model": "qwen2.5:14b",
+  "recordedAt": "2026-12-17T00:27:16.322Z",
+  "fingerprint": "09a9311315ab839c1e5f4378f4f9b65b0da7153ffc1d17ab31e28b0fed47ab38",
+  "design": {
+    "given": "empty cart",
+    "when": [
+      "add one hammer",
+      "add one pair of pliers",
+      "set hammers to two",
+      "remove pliers"
+    ],
+    "then": [
+      "status=422",
+      "hammer=1",
+      "pliers=0",
+      "lines=1"
+    ]
+  },
+  "program": {
+    "steps": [
+      "add_hammer_1",
+      "add_pliers_1",
+      "set_hammer_2",
+      "remove_pliers"
+    ],
+    "assertions": [
+      "status=422",
+      "hammer=1",
+      "pliers=0",
+      "lines=1"
+    ]
+  },
+  "mode": "single",
+  "usage": {
+    "joint": {
+      "ms": 2416,
+      "input": 339,
+      "output": 165
+    }
+  }
+}

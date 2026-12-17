@@ -1,6 +1,20 @@
 # Evaluation guide
 
-## What counts as a detection?
+## Holdout comparison
+
+The [collection log](collection.md) records the protocol amendment. The ten [rules](../benchmark/holdout.json) and [fault rubrics](../benchmark/holdout-oracles.json) use a separate set of variants. The new H11 occupies the withdrawn H02 slot. Each model and workflow gets the same ten requirements. Only valid submissions are executed. Invalid outputs remain in the denominator.
+
+The design check maps the independently specified steps to a business vocabulary. Starting state, ordered actions including repetitions, and the complete set of final facts must match. This does not evaluate arbitrary prose. A plan with a correct HTTP code and a missing count fails even if the program catches a defect.
+
+**Example from HO-03.** The paired Coder program asserts HTTP 422 and one line. The mutant drops the line, so the line-count assertion fails. It earns no targeted detection because the required pliers quantity assertion is missing. This stricter metric differs from counting every failing mutant as killed.
+
+The [controls](../src/study.ts) exercise five isolated mistakes. HO-01 changes the setup, HO-11 omits an action, HO-03 omits a fact, HO-04 drops a required assertion and HO-09 skips the repeated edit. All five programs still pass on the clean store. The other five candidates remain intact. CI also runs a complete positive batch.
+
+Run `npm run compare` to validate all saved decisions and spec hashes. The result file lists requirement ID, executable, correct design, covered program, stable, detected and accepted in that order. The command exits with 2 for incomplete evidence, execution errors or changed outcomes. A live comparison exits with 1 on any rejected batch. Per-call token counts are from Ollama. Timing includes model loading and caching. Missing measurements are displayed as N/A.
+
+## Development benchmark
+
+### What counts as a detection?
 
 Every [requirement](../benchmark/requirements.json) has one designated fault. The [HTTP service](../sandbox/store.ts) activates a single rule change for each mutant. Playwright runs the entire suite against each one, always starting with a fresh store. A row is a generated test. A column is a service variant.
 

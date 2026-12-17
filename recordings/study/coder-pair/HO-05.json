@@ -1,0 +1,46 @@
+{
+  "id": "HO-05",
+  "model": "qwen2.5-coder:14b",
+  "recordedAt": "2026-12-17T00:28:27.251Z",
+  "fingerprint": "cf40e7f146a5519807784b242623d3d07154ff4ee477341f64c01c6c3cfafd1a",
+  "design": {
+    "given": "empty cart",
+    "when": [
+      "add one pair of pliers",
+      "add one cutter",
+      "set pliers to four"
+    ],
+    "then": [
+      "status=200",
+      "lines=2",
+      "cutter=1",
+      "pliers=4"
+    ]
+  },
+  "program": {
+    "steps": [
+      "add_pliers_1",
+      "add_cutter_1",
+      "set_pliers_4"
+    ],
+    "assertions": [
+      "status=200",
+      "lines=2",
+      "cutter=1",
+      "pliers=4"
+    ]
+  },
+  "mode": "pair",
+  "usage": {
+    "designer": {
+      "ms": 1254,
+      "input": 169,
+      "output": 75
+    },
+    "automator": {
+      "ms": 789,
+      "input": 359,
+      "output": 44
+    }
+  }
+}

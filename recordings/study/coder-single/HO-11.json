@@ -1,0 +1,15 @@
+{
+  "id": "HO-11",
+  "mode": "single",
+  "model": "qwen2.5-coder:14b",
+  "fingerprint": "a70bf18fc48c5dab8bc5b6a7efd119a5eaaa753cd509a9e2d3781eaac0e76ba2",
+  "failure": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 5,\n    \"inclusive\": true,\n    \"path\": [\n      \"program\",\n      \"steps\"\n    ],\n    \"message\": \"Too big: expected array to have <=5 items\"\n  }\n]",
+  "calls": [
+    {
+      "ms": 2468,
+      "input": 335,
+      "output": 147,
+      "content": "{\"design\": {\"given\": \"empty cart\", \"when\": [\"add two hammers\", \"add one cutter\", \"add one hammer\", \"set hammers to two\", \"remove pliers\"], \"then\": [\"status=200\", \"hammer=2\", \"cutter=1\", \"lines=2\"]}, \"program\": {\"steps\": [\"add_hammer_1\", \"add_hammer_1\", \"add_cutter_1\", \"add_hammer_1\", \"set_hammer_2\", \"remove_pliers\"], \"assertions\": [\"status=200\", \"hammer=2\", \"cutter=1\", \"lines=2\"]}}"
+    }
+  ]
+}

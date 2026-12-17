@@ -379,6 +379,34 @@
         font-size: 12px;
         overflow-wrap: anywhere;
       }
+      .study {
+        margin: 0 0 16px;
+        overflow: hidden;
+      }
+      #comparison p {
+        padding: 10px 16px;
+        font-size: 12px;
+        color: var(--quiet);
+      }
+      .study td {
+        font-size: 13px;
+        padding: 5px 8px;
+      }
+      .study tr:hover {
+        background: #f3f8fc;
+      }
+      .study button {
+        color: var(--cool);
+        font-weight: 650;
+      }
+      .invalid {
+        color: var(--rose);
+        background: #fff5f5;
+        font-size: 11px;
+      }
+      .study [aria-pressed='true'] {
+        color: var(--ink);
+      }
       @media (max-width: 1190px) {
         .layout {
           grid-template-columns: 1fr;
@@ -454,6 +482,16 @@
         </div>
         <div class="tabs" id="tabs"></div>
       </div>
+      <section hidden id="comparison" class="card study">
+        <p>
+          <b>Compare submissions</b> · Choose a model and workflow to inspect the same
+          requirement. All quality scores are out of ten.
+        </p>
+        <div class="scroll">
+          <table id="summary" aria-label="Comparison of four workflows"></table>
+        </div>
+        <p id="controls"></p>
+      </section>
       <div class="metrics" id="metrics"></div>
       <div class="meta" id="meta"></div>
       <div class="layout">
@@ -484,9 +522,10 @@
           known faulty value. An error fails the gate.
         </p>
         <p>
-          The plan check compares the HTTP status in Then with the rubric. Coverage requires
-          the expected action sequence and final assertions. Every requirement must pass. Human
-          review still covers intent and readability.
+          The development set checks the status in Then. Holdout checks the starting state,
+          ordered actions and all stated final facts. Invalid responses earn zero and never
+          execute. Coverage requires the expected action sequence and final assertions. Every
+          requirement must pass. Human review still covers intent and readability.
         </p>
         <p>
           Toolshop mode runs once per requirement on the companion API. No mutations are
@@ -500,7 +539,7 @@
     </script>
     <script>
       const $ = (id) => document.getElementById(id)
-      const { batches, createdAt } = JSON.parse($('data').textContent)
+      const { batches, createdAt, controls } = JSON.parse($('data').textContent)
       let run,
         index = 0
       const add = (parent, tag, text = '', cls = '') => {
@@ -511,14 +550,69 @@
         return n
       }
       const sec = (ms) => `${(ms / 1000).toFixed(1)} s`
-      $('date').textContent =
-        `Evaluation · ${createdAt.slice(0, 16).replace('T', ' ')} UTC`
+      $('date').textContent = `Evaluation · ${createdAt.slice(0, 16).replace('T', ' ')} UTC`
+      const study = batches[0].mode === 'holdout'
+      function comparison() {
+        const root = $('summary')
+        root.replaceChildren()
+        $('comparison').hidden = false
+        $('tabs').style.display = 'none'
+        document.querySelector('h1').textContent = 'One agent or two?'
+        $('mode').textContent = 'Holdout / Cart test evaluation'
+        const head = add(add(root, 'thead'), 'tr')
+        for (const text of [
+          'Model',
+          'Workflow',
+          'Accepted',
+          'Detected',
+          'Design',
+          'Coverage',
+          'Stable',
+          'Invalid',
+          'Tokens',
+          'Generation',
+        ])
+          add(head, 'th', text)
+        const body = add(root, 'tbody')
+        for (const b of batches) {
+          const m = b.metrics,
+            c = b.cases[0].candidate
+          const row = add(body, 'tr', '', b === run ? 'active' : '')
+          const button = add(add(row, 'td'), 'button', c.model)
+          const workflow = c.mode === 'single' ? '1 agent' : '2 agents'
+          button.setAttribute('aria-label', `${c.model} · ${workflow}`)
+          button.setAttribute('aria-pressed', String(b === run))
+          button.onclick = () => {
+            load(b)
+            root.querySelector('[aria-pressed=true]').focus({ preventScroll: true })
+          }
+          row.onclick = (e) => {
+            if (!button.contains(e.target)) button.click()
+          }
+          row.style.cursor = 'pointer'
+          add(row, 'td', workflow)
+          add(add(row, 'td'), 'b', `${m.accepted} / 10`)
+          for (const value of [
+            m.detected,
+            m.design,
+            m.covered,
+            m.stable,
+            m.invalid,
+            m.completeUsage ? (m.inputTokens + m.outputTokens).toLocaleString('en-US') : 'N/A',
+            m.completeUsage ? sec(m.generationMs) : 'N/A',
+          ])
+            add(row, 'td', String(value))
+        }
+        $('controls').textContent =
+          `Calibration · ${controls.positive} / 10 reference cases passed · ${controls.rejected.length} / 5 weak cases rejected. Invalid outputs earn zero. N/A means incomplete usage data.`
+      }
       function load(batch) {
         run = batch
         const m = run.metrics
         const real = run.mode === 'toolshop'
         $('filter').value = 'all'
-        index = run.batch === 'early' ? 7 : 8
+        if (!study) index = run.batch === 'early' ? 7 : 8
+        else if (index < 0) index = 0
         $('mode').textContent = real
           ? 'Toolshop / API verification'
           : run.batch === 'live'
@@ -526,20 +620,22 @@
             : 'Benchmark / Recorded agent outputs'
         $('matrixTitle').textContent = real ? 'Companion checks' : 'Mutation matrix'
         for (const el of ['tabs', 'metrics', 'meta', 'legend']) $(el).replaceChildren()
-        for (const b of batches) {
-          const btn = add(
-            $('tabs'),
-            'button',
-            b.batch === 'early'
-              ? 'Earlier prompts'
-              : b.batch === 'live'
-                ? 'Live run'
-                : 'Reference',
-          )
-          btn.setAttribute('aria-pressed', String(b === run))
-          add(btn, 'span', b.decision, b.decision === 'PASS' ? 'good' : 'bad')
-          btn.onclick = () => load(b)
-        }
+        if (study) comparison()
+        else
+          for (const b of batches) {
+            const btn = add(
+              $('tabs'),
+              'button',
+              b.batch === 'early'
+                ? 'Earlier prompts'
+                : b.batch === 'live'
+                  ? 'Live run'
+                  : 'Reference',
+            )
+            btn.setAttribute('aria-pressed', String(b === run))
+            add(btn, 'span', b.decision, b.decision === 'PASS' ? 'good' : 'bad')
+            btn.onclick = () => load(b)
+          }
         const metrics = [
           ['Quality gate', run.decision, `${m.accepted} of 10 accepted`],
           [
@@ -548,7 +644,7 @@
             real ? 'On Toolshop' : 'Known defects',
           ],
           ['Coverage', `${m.covered} / 10`, 'Actions & checks'],
-          ['Design', `${m.design} / 10`, 'HTTP status match'],
+          ['Design', `${m.design} / 10`, study ? 'Given / When / Then' : 'HTTP status match'],
           [
             real ? 'Executions' : 'Stable tests',
             real ? m.executions : `${m.stable} / 10`,
@@ -571,8 +667,18 @@
           `${m.executions} executions`,
           `${m.errors} execution errors`,
           `${sec(run.elapsedMs)} sandbox`,
-          `${sec(m.generationMs)} generation`,
-          `${(m.inputTokens + m.outputTokens).toLocaleString('en-US')} tokens`,
+          ...(study
+            ? [
+                `${m.invalid} invalid submissions`,
+                run.cases[0].candidate.mode === 'pair' ? '2 agents' : '1 agent',
+              ]
+            : []),
+          ...(m.completeUsage === false
+            ? ['Usage unavailable']
+            : [
+                `${sec(m.generationMs)} generation`,
+                `${(m.inputTokens + m.outputTokens).toLocaleString('en-US')} tokens`,
+              ]),
         ])
           add($('meta'), 'span', s)
         if (!real)
@@ -601,7 +707,9 @@
         const tr = add(add(root, 'thead'), 'tr')
         for (const name of [
           'Requirement',
-          ...run.cases[0].matrix.map((r) => r.variant),
+          ...(study
+            ? run.cases.map((c) => c.rule.variant)
+            : run.cases[0].matrix.map((r) => r.variant)),
           'Gate',
         ])
           add(tr, 'th', name)
@@ -621,6 +729,9 @@
               .focus({ preventScroll: true })
             if (window.innerWidth < 1191) $('detail').scrollIntoView({ block: 'start' })
           }
+          if (c.candidate.failure)
+            add(row, 'td', 'Invalid output · no execution', 'invalid').colSpan =
+              run.cases.length
           for (const entry of c.matrix) {
             const main = entry.variant === c.rule.variant
             const state =
@@ -668,6 +779,24 @@
         )
         add(panel, 'h2', c.requirement.title)
         add(panel, 'p', c.requirement.rule)
+        if (study) {
+          const info = add(panel, 'details')
+          add(info, 'summary', 'Scoring rubric')
+          add(info, 'p', c.rule.steps.join(' → '))
+          add(info, 'p', c.rule.assertions.join(' · '))
+        }
+        if (c.candidate.failure) {
+          add(panel, 'p', 'Invalid output. The compiler received no executable test.', 'why')
+          add(panel, 'h3', 'Validation error')
+          add(panel, 'pre', c.candidate.failure)
+          if (!c.candidate.calls.length)
+            add(panel, 'p', 'Only the validation error was retained for this response.')
+          for (const [i, call] of c.candidate.calls.entries()) {
+            add(panel, 'h3', `Response ${i + 1} · ${call.ms} ms`)
+            add(panel, 'pre', call.content)
+          }
+          return
+        }
         if (c.reasons.length) add(panel, 'p', c.reasons.join(' '), 'why')
         const target = c.matrix.find((r) => r.variant === c.rule.variant)
         const evidence = add(panel, 'div', '', 'ev')
@@ -678,7 +807,11 @@
         )
         for (const observation of (target || c.baseline[0]).observations) {
           const row = add(evidence, 'div', '', 'line')
-          add(row, 'span', observation.field)
+          add(
+            row,
+            'span',
+            target ? `${observation.field} = ${observation.expected}` : observation.field,
+          )
           const left = c.baseline.map(
             (b) => b.observations.find((o) => o.field === observation.field)?.actual ?? '?',
           )
@@ -688,19 +821,33 @@
             target
               ? `Base ${left.join(' / ')} → mutant ${observation.actual}`
               : `Expected ${observation.expected} · actual ${observation.actual}`,
-            observation.actual !== observation.expected ? 'good' : '',
+            !c.stable && left.some((v) => v !== observation.expected)
+              ? 'bad'
+              : c.detected && observation.field === c.rule.field
+                ? 'good'
+                : '',
           )
         }
         for (const r of [...c.baseline, ...c.matrix])
           if (r.error) add(panel, 'p', `${r.variant} · ${r.error}`, 'why')
         const { usage, design } = c.candidate
-        add(panel, 'h3', `Test design · ${usage.designer.ms} ms`)
+        add(
+          panel,
+          'h3',
+          usage.joint
+            ? `Joint generation · ${usage.joint.ms} ms`
+            : `Test design · ${usage.designer.ms} ms`,
+        )
         for (const [name, text] of Object.entries(design)) {
           const line = add(panel, 'p')
           add(line, 'b', `${name[0].toUpperCase() + name.slice(1)} `)
-          line.append(text)
+          line.append(Array.isArray(text) ? text.join(name === 'when' ? ' → ' : ' · ') : text)
         }
-        add(panel, 'h3', `Automation · ${usage.automator.ms} ms`)
+        add(
+          panel,
+          'h3',
+          usage.joint ? 'Generated test' : `Automation · ${usage.automator.ms} ms`,
+        )
         add(panel, 'pre', c.source)
         add(
           panel,
@@ -708,9 +855,9 @@
           'Generated ' +
             c.candidate.recordedAt.slice(0, 16).replace('T', ' ') +
             ' UTC · ' +
-            (usage.designer.input + usage.automator.input) +
+            (usage.joint?.input ?? usage.designer.input + usage.automator.input) +
             ' input / ' +
-            (usage.designer.output + usage.automator.output) +
+            (usage.joint?.output ?? usage.designer.output + usage.automator.output) +
             ' output tokens',
         )
       }

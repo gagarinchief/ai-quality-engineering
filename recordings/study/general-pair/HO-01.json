@@ -1,0 +1,8 @@
+{
+  "id": "HO-01",
+  "mode": "pair",
+  "model": "qwen2.5:14b",
+  "fingerprint": "c57c44c8a904bf18662eb5e37703dea488fac5efc1dbe9883346ead8fabc4006",
+  "failure": "[\r\n  {\r\n    \"origin\": \"array\",\r\n    \"code\": \"too_big\",\r\n    \"maximum\": 5,\r\n    \"inclusive\": true,\r\n    \"path\": [\r\n      \"assertions\"\r\n    ],\r\n    \"message\": \"Too big: expected array to have <=5 items\"\r\n  }\r\n]",
+  "calls": []
+}

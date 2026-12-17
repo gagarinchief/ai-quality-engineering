@@ -1,0 +1,15 @@
+{
+  "id": "HO-06",
+  "mode": "single",
+  "model": "qwen2.5:14b",
+  "fingerprint": "84d61d6a1d8883ce3ddfeeef96d6e763c956c25c273ed150ea7b42a51cff486c",
+  "failure": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 5,\n    \"inclusive\": true,\n    \"path\": [\n      \"program\",\n      \"assertions\"\n    ],\n    \"message\": \"Too big: expected array to have <=5 items\"\n  }\n]",
+  "calls": [
+    {
+      "ms": 2622,
+      "input": 335,
+      "output": 172,
+      "content": "{\n  \"design\": {\n    \"given\": \"empty cart\",\n    \"when\": [\n      \"add two pairs of pliers\",\n      \"add two hammers\",\n      \"add two hammers\"\n    ],\n    \"then\": [\n      \"status=400\",\n      \"pliers=2\",\n      \"hammer=0\",\n      \"lines=1\"\n    ]\n  },\n  \"program\": {\n    \"steps\": [\n      \"add_pliers_1\",\n      \"add_pliers_1\",\n      \"add_hammer_2\"\n    ],\n    \"assertions\": [\n      \"status=200\",\n      \"status=200\",\n      \"status=400\",\n      \"pliers=2\",\n      \"hammer=0\",\n      \"lines=1\"\n    ]\n  }\n}"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "HO-10",
+  "model": "qwen2.5:14b",
+  "recordedAt": "2026-12-17T00:27:40.852Z",
+  "fingerprint": "60463621a20a17965058c4317911ab4925629281f1722ec87ee2b13d0d016916",
+  "design": {
+    "given": "empty cart",
+    "when": [
+      "add one hammer",
+      "add one hammer",
+      "add one cutter"
+    ],
+    "then": [
+      "status=200",
+      "hammer=1",
+      "cutter=1",
+      "lines=2"
+    ]
+  },
+  "program": {
+    "steps": [
+      "add_hammer_1",
+      "add_hammer_2",
+      "add_cutter_1"
+    ],
+    "assertions": [
+      "status=200",
+      "hammer=1",
+      "cutter=1",
+      "lines=2"
+    ]
+  },
+  "mode": "single",
+  "usage": {
+    "joint": {
+      "ms": 2293,
+      "input": 329,
+      "output": 150
+    }
+  }
+}

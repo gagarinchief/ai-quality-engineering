@@ -1,0 +1,35 @@
+{
+  "id": "HO-06",
+  "model": "qwen2.5-coder:14b",
+  "recordedAt": "2026-12-17T00:28:30.393Z",
+  "fingerprint": "0b8bdff66671bd7e7f7a386c1ac0346a36609b3bb7704ebd9828771c961204f7",
+  "design": {
+    "given": "empty cart",
+    "when": [
+      "add two hammers"
+    ],
+    "then": [
+      "status=400",
+      "hammer=0",
+      "lines=0"
+    ]
+  },
+  "program": {
+    "steps": [
+      "add_hammer_2"
+    ],
+    "assertions": [
+      "status=400",
+      "hammer=0",
+      "lines=0"
+    ]
+  },
+  "mode": "single",
+  "usage": {
+    "joint": {
+      "ms": 1380,
+      "input": 335,
+      "output": 79
+    }
+  }
+}
